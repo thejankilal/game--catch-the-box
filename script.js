@@ -11,7 +11,7 @@ let paddle, boxes, keys, score, lives, running, lastSpawn, spawnInterval, lastTi
 let isMuted = false;
 
 function reset() {
-  paddle = { x: W/2 - 45, y: H - 50, w: 90, h: 15, speed: 8 };
+  paddle = { x: W/2 - 45, y: H - 60, w: 90, h: 15, speed: 8.5 };
   boxes = [];
   keys = {};
   score = 0;
@@ -28,11 +28,11 @@ function updateUI() {
 }
 
 function spawnBox() {
-  const size = 20 + Math.random() * 20;
+  const size = 22 + Math.random() * 18;
   const x = Math.random() * (W - size);
-  const speed = 2.2 + Math.random() * 2.8;
+  const speed = 2.5 + Math.random() * 2.5;
   const hue = Math.floor(Math.random() * 360);
-  boxes.push({ x, y: -size, w: size, h: size, speed, color: `hsl(${hue}, 80%, 60%)` });
+  boxes.push({ x, y: -size, w: size, h: size, speed, color: `hsl(${hue}, 85%, 65%)` });
 }
 
 function update(dt) {
@@ -56,16 +56,14 @@ function update(dt) {
       boxes.splice(i, 1);
       lives--; 
       updateUI();
-      if (lives <= 0) {
-        endGame();
-      }
+      if (lives <= 0) endGame();
     }
   }
 
   lastSpawn += dt;
   if (lastSpawn > spawnInterval) {
     lastSpawn = 0;
-    spawnInterval = Math.max(300, 950 - (score * 8)); 
+    spawnInterval = Math.max(300, 900 - (score * 10)); 
     spawnBox();
   }
 }
@@ -73,12 +71,14 @@ function update(dt) {
 function draw() {
   ctx.clearRect(0, 0, W, H);
   
-  ctx.shadowBlur = 15;
+  // Glowing Paddle
+  ctx.shadowBlur = 20;
   ctx.shadowColor = '#ffcc33';
   ctx.fillStyle = '#ffcc33';
   ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
   ctx.shadowBlur = 0;
 
+  // Colorful Boxes
   for (const b of boxes) {
     ctx.fillStyle = b.color;
     ctx.shadowBlur = 10;
@@ -87,7 +87,7 @@ function draw() {
     
     ctx.shadowBlur = 0;
     ctx.fillStyle = 'rgba(255,255,255,0.4)';
-    ctx.fillRect(b.x, b.y, b.w, 4);
+    ctx.fillRect(b.x, b.y, b.w, 5); // Glossy top
   }
 }
 
@@ -108,6 +108,7 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 
+// Mobile and Input support
 window.addEventListener('keydown', e => { keys[e.key] = true; });
 window.addEventListener('keyup', e => { keys[e.key] = false; });
 
@@ -119,10 +120,7 @@ const handleMove = (e) => {
 };
 
 canvas.addEventListener('mousemove', handleMove);
-canvas.addEventListener('touchmove', (e) => {
-  handleMove(e);
-  e.preventDefault(); 
-}, { passive: false });
+canvas.addEventListener('touchmove', (e) => { handleMove(e); e.preventDefault(); }, { passive: false });
 
 muteBtn.addEventListener('click', () => {
   isMuted = !isMuted;
@@ -135,7 +133,7 @@ startBtn.addEventListener('click', () => {
     reset();
     running = true;
     lastTime = 0;
-    bgMusic.play().catch(() => console.log("Music blocked."));
+    bgMusic.play().catch(() => console.log("Music play blocked by browser."));
     requestAnimationFrame(loop);
   }
 });
