@@ -11,7 +11,6 @@ let paddle, boxes, keys, score, lives, running, lastSpawn, spawnInterval, lastTi
 let isMuted = false;
 
 function reset() {
-  // Paddle is slightly wider for better mobile feel
   paddle = { x: W/2 - 45, y: H - 50, w: 90, h: 15, speed: 8 };
   boxes = [];
   keys = {};
@@ -37,7 +36,6 @@ function spawnBox() {
 }
 
 function update(dt) {
-  // Keyboard Support
   if (keys['ArrowLeft'] || keys['a']) paddle.x -= paddle.speed;
   if (keys['ArrowRight'] || keys['d']) paddle.x += paddle.speed;
   paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
@@ -46,7 +44,6 @@ function update(dt) {
     const b = boxes[i];
     b.y += b.speed * dt * 0.06;
 
-    // Collision check: Player catches a box
     if (b.y + b.h >= paddle.y && b.y < paddle.y + paddle.h &&
         b.x + b.w > paddle.x && b.x < paddle.x + paddle.w) {
       boxes.splice(i, 1);
@@ -55,7 +52,6 @@ function update(dt) {
       continue;
     }
 
-    // Missed box check: Lose a heart
     if (b.y > H) {
       boxes.splice(i, 1);
       lives--; 
@@ -69,7 +65,6 @@ function update(dt) {
   lastSpawn += dt;
   if (lastSpawn > spawnInterval) {
     lastSpawn = 0;
-    // Difficulty increases slightly every point
     spawnInterval = Math.max(300, 950 - (score * 8)); 
     spawnBox();
   }
@@ -78,21 +73,18 @@ function update(dt) {
 function draw() {
   ctx.clearRect(0, 0, W, H);
   
-  // Neon Paddle
   ctx.shadowBlur = 15;
   ctx.shadowColor = '#ffcc33';
   ctx.fillStyle = '#ffcc33';
   ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
   ctx.shadowBlur = 0;
 
-  // Neon Boxes
   for (const b of boxes) {
     ctx.fillStyle = b.color;
     ctx.shadowBlur = 10;
     ctx.shadowColor = b.color;
     ctx.fillRect(b.x, b.y, b.w, b.h);
     
-    // Shine effect
     ctx.shadowBlur = 0;
     ctx.fillStyle = 'rgba(255,255,255,0.4)';
     ctx.fillRect(b.x, b.y, b.w, 4);
@@ -116,7 +108,6 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 
-// Input Handlers
 window.addEventListener('keydown', e => { keys[e.key] = true; });
 window.addEventListener('keyup', e => { keys[e.key] = false; });
 
@@ -133,7 +124,6 @@ canvas.addEventListener('touchmove', (e) => {
   e.preventDefault(); 
 }, { passive: false });
 
-// Audio and Start Listeners
 muteBtn.addEventListener('click', () => {
   isMuted = !isMuted;
   bgMusic.muted = isMuted;
@@ -145,7 +135,7 @@ startBtn.addEventListener('click', () => {
     reset();
     running = true;
     lastTime = 0;
-    bgMusic.play().catch(() => console.log("Music blocked - user interaction required."));
+    bgMusic.play().catch(() => console.log("Music blocked."));
     requestAnimationFrame(loop);
   }
 });
