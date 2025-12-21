@@ -19,7 +19,19 @@ html, body {
 
 #lives { font-size: 22px; margin: 5px 0; }
 
-.controls { display: flex; gap: 10px; pointer-events: auto; }
+/* Flexbox ensures buttons and high score stay aligned */
+.controls { display: flex; gap: 10px; align-items: center; pointer-events: auto; }
+
+#highScoreDisplay {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffcc33;
+  text-shadow: 0 0 5px rgba(255, 204, 51, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
 
 canvas { 
   background: radial-gradient(circle at center, #1a1a2e 0%, #07070a 100%); 
